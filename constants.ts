@@ -175,7 +175,14 @@ export const WEEKLY_ROUTINE: RoutineDay[] = [
   },
   {
     id: 3,
-    title: "DÍA 3 – PIERNAS",
+    title: "DÍA 3 – DESCANSO",
+    subtitle: "Recuperación activa",
+    type: 'REST',
+    quote: "Dormir, comer, recuperar. El cuerpo se construye en la cocina y la cama."
+  },
+  {
+    id: 4,
+    title: "DÍA 4 – PIERNAS",
     subtitle: "Compuestos · Aislamientos · Pantorrillas",
     type: 'WORKOUT',
     groups: [
@@ -260,13 +267,6 @@ export const WEEKLY_ROUTINE: RoutineDay[] = [
     ]
   },
   {
-    id: 4,
-    title: "DÍA 4 – DESCANSO",
-    subtitle: "Recuperación activa",
-    type: 'REST',
-    quote: "Dormir, comer, recuperar. El cuerpo se construye en la cocina y la cama."
-  },
-  {
     id: 5,
     title: "DÍA 5 – UPPER BODY",
     subtitle: "Pecho · Espalda · Hombros",
@@ -309,45 +309,97 @@ export const WEEKLY_ROUTINE: RoutineDay[] = [
     title: "DÍA 6 – PIERNAS + BRAZOS",
     subtitle: "Full Leg · Bíceps · Tríceps",
     type: 'WORKOUT',
-    groups: [
+    variants: [
       {
-        groupName: "Pierna Compuesta",
-        instruction: "Elige 1 ejercicio",
-        exercises: [
-          { id: "pa1", name: "Sentadilla Goblet", description: "Sentadilla profunda sujetando peso al pecho. Ideal para mejorar la técnica y movilidad de cadera mientras trabajas cuádriceps y glúteos." },
-          { id: "pa2", name: "Prensa", description: "Carga peso de forma segura. Coloca los pies en medio de la plataforma y baja profundo sin que se levante el sacro del respaldo." },
-          { id: "pa3", name: "Zancadas", description: "Caminando o estáticas. Mantén el torso erguido y asegúrate de que la rodilla delantera no se meta hacia adentro al bajar." },
-          { id: "pa4", name: "Peso muerto rumano", description: "Enfocado en isquios y glúteos. Mantén la espalda neutra y baja solo hasta donde tu flexibilidad te permita sin doblar la columna." }
+        id: 'gym',
+        label: 'GYM (PESAS)',
+        groups: [
+          {
+            groupName: "Pierna Compuesta",
+            instruction: "Elige 1 ejercicio",
+            exercises: [
+              { id: "pa1", name: "Sentadilla Goblet", description: "Sentadilla profunda sujetando peso al pecho. Ideal para mejorar la técnica y movilidad de cadera mientras trabajas cuádriceps y glúteos." },
+              { id: "pa2", name: "Prensa", description: "Carga peso de forma segura. Coloca los pies en medio de la plataforma y baja profundo sin que se levante el sacro del respaldo." },
+              { id: "pa3", name: "Zancadas", description: "Caminando o estáticas. Mantén el torso erguido y asegúrate de que la rodilla delantera no se meta hacia adentro al bajar." },
+              { id: "pa4", name: "Peso muerto rumano", description: "Enfocado en isquios y glúteos. Mantén la espalda neutra y baja solo hasta donde tu flexibilidad te permita sin doblar la columna." }
+            ]
+          },
+          {
+            groupName: "Pierna Aislamiento",
+            instruction: "Elige 2 ejercicios",
+            exercises: [
+              { id: "pa5", name: "Extensión de piernas", description: "Aísla tus cuádriceps. Sube explosivo, aguanta un segundo arriba apretando el muslo y baja en 3 segundos." },
+              { id: "pa6", name: "Curl femoral", description: "Ya sea acostado o sentado, enfócate en doblar la rodilla con fuerza usando la parte posterior del muslo." },
+              { id: "pa7", name: "Curl sentado", description: "La posición sentada estira más los isquios en el origen, permitiendo una contracción muy potente." },
+              { id: "pa8", name: "Patada glúteo", description: "Extensión de cadera en máquina o polea. Mantén la pierna activa y aprieta el glúteo en la cima del movimiento." }
+            ]
+          },
+          {
+            groupName: "Bíceps",
+            instruction: "Elige 2 ejercicios",
+            exercises: [
+              { id: "pa9", name: "Curl mancuernas", description: "El clásico. Evita balancear el cuerpo. Si las últimas repeticiones cuestan, hazlas alternas pero mantén la forma estricta." },
+              { id: "pa10", name: "Curl alterno", description: "Concentración total en cada brazo. Gira la muñeca al subir para involucrar ambas funciones del bíceps." },
+              { id: "pa11", name: "Curl polea", description: "Mantén los codos pegados a las costillas. La polea te da resistencia uniforme desde abajo hasta arriba." },
+              { id: "pa12", name: "Curl martillo", description: "Agarre neutro (como sosteniendo un martillo). Trabaja el grosor del brazo y el antebrazo. Sube hacia el hombro opuesto o recto." }
+            ]
+          },
+          {
+            groupName: "Tríceps",
+            instruction: "Elige 1 ejercicio",
+            exercises: [
+              { id: "pa13", name: "Extensión polea", description: "Codos fijos. Empuja hacia abajo y separa ligeramente las manos o cuerda al final para apretar más." },
+              { id: "pa14", name: "Cuerna (Copa)", description: "Sujeta una mancuerna con dos manos tras la nuca. Extiende los brazos hacia el techo. Cuidado con no golpearte la cabeza." },
+              { id: "pa15", name: "Extensión overhead", description: "En polea o máquina, extiende los brazos por encima de la cabeza. Estira la cabeza larga del tríceps para mayor volumen." },
+              { id: "pa16", name: "Kickbacks", description: "Patada trasera con mancuerna o polea. Excelente para finalizar y congestionar el tríceps con poco peso y alta repetición." }
+            ]
+          }
         ]
       },
       {
-        groupName: "Pierna Aislamiento",
-        instruction: "Elige 2 ejercicios",
-        exercises: [
-          { id: "pa5", name: "Extensión de piernas", description: "Aísla tus cuádriceps. Sube explosivo, aguanta un segundo arriba apretando el muslo y baja en 3 segundos." },
-          { id: "pa6", name: "Curl femoral", description: "Ya sea acostado o sentado, enfócate en doblar la rodilla con fuerza usando la parte posterior del muslo." },
-          { id: "pa7", name: "Curl sentado", description: "La posición sentada estira más los isquios en el origen, permitiendo una contracción muy potente." },
-          { id: "pa8", name: "Patada glúteo", description: "Extensión de cadera en máquina o polea. Mantén la pierna activa y aprieta el glúteo en la cima del movimiento." }
-        ]
-      },
-      {
-        groupName: "Bíceps",
-        instruction: "Elige 2 ejercicios",
-        exercises: [
-          { id: "pa9", name: "Curl mancuernas", description: "El clásico. Evita balancear el cuerpo. Si las últimas repeticiones cuestan, hazlas alternas pero mantén la forma estricta." },
-          { id: "pa10", name: "Curl alterno", description: "Concentración total en cada brazo. Gira la muñeca al subir para involucrar ambas funciones del bíceps." },
-          { id: "pa11", name: "Curl polea", description: "Mantén los codos pegados a las costillas. La polea te da resistencia uniforme desde abajo hasta arriba." },
-          { id: "pa12", name: "Curl martillo", description: "Agarre neutro (como sosteniendo un martillo). Trabaja el grosor del brazo y el antebrazo. Sube hacia el hombro opuesto o recto." }
-        ]
-      },
-      {
-        groupName: "Tríceps",
-        instruction: "Elige 1 ejercicio",
-        exercises: [
-          { id: "pa13", name: "Extensión polea", description: "Codos fijos. Empuja hacia abajo y separa ligeramente las manos o cuerda al final para apretar más." },
-          { id: "pa14", name: "Cuerna (Copa)", description: "Sujeta una mancuerna con dos manos tras la nuca. Extiende los brazos hacia el techo. Cuidado con no golpearte la cabeza." },
-          { id: "pa15", name: "Extensión overhead", description: "En polea o máquina, extiende los brazos por encima de la cabeza. Estira la cabeza larga del tríceps para mayor volumen." },
-          { id: "pa16", name: "Kickbacks", description: "Patada trasera con mancuerna o polea. Excelente para finalizar y congestionar el tríceps con poco peso y alta repetición." }
+        id: 'home',
+        label: 'CASA (SIN PESAS)',
+        groups: [
+          {
+            groupName: "Pierna Compuesta",
+            instruction: "Elige 1 ejercicio",
+            exercises: [
+              { id: "h_leg1", name: "Sentadilla Búlgara", description: "Apoya el empeine de un pie en un sofá o silla detrás de ti. Baja la rodilla trasera hacia el suelo manteniendo el torso recto. Brutal para cuádriceps y glúteo." },
+              { id: "h_leg2", name: "Sentadillas con Salto", description: "Baja en sentadilla controlada y sube con máxima potencia despegando del suelo. Amortigua la caída suavemente. Ideal para potencia." },
+              { id: "h_leg3", name: "Zancadas Caminando", description: "Da pasos largos por el pasillo. La rodilla trasera casi toca el suelo. Mantén el equilibrio y el torso erguido en cada paso." },
+              { id: "h_leg4", name: "Step-up (Subida a silla)", description: "Coloca un pie en una silla estable. Sube usando SOLO la fuerza de la pierna de arriba, intenta no impulsarte con la pierna del suelo." }
+            ]
+          },
+          {
+            groupName: "Pierna Aislamiento",
+            instruction: "Elige 2 ejercicios",
+            exercises: [
+              { id: "h_iso1", name: "Puente Glúteo (1 Pierna)", description: "Tumbado boca arriba, una pierna al aire. Empuja el suelo con el talón de la otra pierna hasta alinear cadera y rodilla. Sostén 2 seg arriba." },
+              { id: "h_iso2", name: "Deslizamiento Femoral", description: "Túmbate en suelo liso con calcetines (o toalla bajo pies). Levanta la cadera y desliza los talones lejos y tráelos de vuelta al glúteo." },
+              { id: "h_iso3", name: "Elevación de talones (Unilateral)", description: "Apoya la punta de un pie en un escalón o libro grueso. Baja el talón al máximo para estirar y sube explosivo. Equilibrio con la pared." },
+              { id: "h_iso4", name: "Patada Glúteo (Cuadrupedia)", description: "En cuatro patas, patea hacia el techo manteniendo la rodilla doblada a 90 grados. Aprieta el glúteo en el punto más alto." }
+            ]
+          },
+          {
+            groupName: "Bíceps (Casa)",
+            instruction: "Elige 2 ejercicios",
+            exercises: [
+              { id: "h_bic1", name: "Curl con Mochila", description: "Llena una mochila con libros o botellas. Sujétala del asa superior o correas y realiza curls estrictos sin balancear." },
+              { id: "h_bic2", name: "Curl Martillo (Botellas)", description: "Toma dos botellas de agua grandes (o garrafas). Sube con los pulgares apuntando arriba. Movimiento lento para compensar el menor peso." },
+              { id: "h_bic3", name: "Curl Toalla (Isométrico)", description: "Pasa una toalla bajo tu pie/muslo. Tira de los extremos hacia arriba con máxima fuerza mientras tu pierna resiste hacia abajo. Aguanta 20seg." },
+              { id: "h_bic4", name: "Chin-ups (o Tracción mesa)", description: "Si tienes barra, haz dominadas supinas. Si no, túmbate bajo una mesa robusta, agárrate al borde y tracciona el pecho hacia ella." }
+            ]
+          },
+          {
+            groupName: "Tríceps (Casa)",
+            instruction: "Elige 1 ejercicio",
+            exercises: [
+              { id: "h_tri1", name: "Fondos en Silla (Dips)", description: "Manos en el borde de una silla, pies en el suelo o elevados en otra. Baja hasta que codos formen 90°. Torso cerca de la silla." },
+              { id: "h_tri2", name: "Flexiones Diamante", description: "Flexiones con manos juntas formando un diamante bajo el pecho. Al bajar, los codos rozan las costillas. Enfoca todo en el tríceps." },
+              { id: "h_tri3", name: "Extensión Pared", description: "Manos en la pared a la altura de la cara. Dobla codos para acercar la frente a la pared y empuja. Aléjate más para más dificultad." },
+              { id: "h_tri4", name: "Patada Tríceps (Botella)", description: "Inclínate apoyado en mesa. Con una botella, extiende el brazo hacia atrás bloqueando el codo y aprieta fuerte." }
+            ]
+          }
         ]
       }
     ]

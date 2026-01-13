@@ -1,8 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Dumbbell, Clock, Activity, Flame } from 'lucide-react';
+import { ChevronDown, Dumbbell, Clock, Activity, Flame, CheckCircle2, Circle } from 'lucide-react';
 import { WEEKLY_ROUTINE } from './constants';
-import { Exercise, ExerciseGroup, RoutineDay } from './types';
+import { Exercise, ExerciseGroup, RoutineDay, RoutineVariant } from './types';
+
+// --- Helper for Weekly Reset Logic ---
+const getWeekId = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  // Set to nearest Monday: current date - (day of week - 1)
+  // If today is Sunday (0), we subtract -6 to go back to last Monday.
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(d.setDate(diff));
+  return `${monday.getFullYear()}-W${Math.ceil((monday.getDate() + 6) / 7)}-${monday.getMonth()}`;
+};
 
 // --- Animation Components ---
 
@@ -11,6 +23,11 @@ const AnimContainer: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-800 to-slate-950 opacity-50" />
     {children}
   </div>
+);
+
+// Helper to rotate visual for incline/angles
+const Rotator: React.FC<{ deg: number; children: React.ReactNode }> = ({ deg, children }) => (
+  <g transform={`rotate(${deg}, 50, 50)`}>{children}</g>
 );
 
 const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
@@ -27,16 +44,12 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
   const darkStyle = { stroke: "#334155", strokeWidth: 4, strokeLinecap: "round" as const, fill: "none" };
   const fillStyle = { fill: "#334155" };
 
-  // Helper to rotate visual for incline/angles
-  const Rotator = ({ deg, children }: { deg: number, children: React.ReactNode }) => (
-    <g transform={`rotate(${deg}, 50, 50)`}>{children}</g>
-  );
-
   const renderContent = () => {
     switch (exerciseId) {
       // --- CHEST ---
       case 'p1': // Flat Press
       case 'u1':
+      case 'h_tri2': // Diamond Pushups (Visual reuse)
         return (
           <>
             <motion.path d="M20,70 L80,70" style={darkStyle} /> {/* Bench */}
@@ -120,6 +133,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       case 't1': // Pushdown
       case 't2': // Rope
       case 'pa13':
+      case 'h_tri1': // Dips
         return (
           <>
             <path d="M50,10 L50,30" stroke="#334155" strokeWidth="4" />
@@ -130,6 +144,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       case 't3': // Overhead
       case 'pa14':
       case 'pa15':
+      case 'h_tri3': // Wall extension
         return (
           <>
             <path d="M50,90 L50,60" stroke="#334155" strokeWidth="4" />
@@ -139,6 +154,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
         );
       case 't4': // Kickback
       case 'pa16':
+      case 'h_tri4': // Home kickback
         return (
           <>
             <path d="M30,50 L50,50" stroke="#334155" strokeWidth="4" />
@@ -150,6 +166,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       // --- BACK ---
       case 'e1': // Lat Pulldown
       case 'u5':
+      case 'h_bic4': // Chins/Pullups (similar vertical pull)
         return (
           <>
             <motion.path d="M20,20 L80,20" style={neonStyle} animate={{ y: [0, 50, 0], scaleX: [1, 0.8, 1] }} transition={transition} />
@@ -189,6 +206,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       case 'b2':
       case 'pa9':
       case 'pa10':
+      case 'h_bic1': // Backpack curl
         return (
           <>
             <path d="M50,80 L50,50" stroke="#334155" strokeWidth="4" />
@@ -198,6 +216,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
         );
       case 'b3': // Cable Curl
       case 'pa11':
+      case 'h_bic3': // Towel curl
         return (
           <>
             <path d="M10,90 L30,90" stroke="#334155" strokeWidth="2" />
@@ -206,6 +225,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
         );
       case 'b4': // Hammer
       case 'pa12':
+      case 'h_bic2': // Hammer bottles
          return (
           <>
             <path d="M50,80 L50,50" stroke="#334155" strokeWidth="4" />
@@ -236,6 +256,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       // --- LEGS (COMPOUND) ---
       case 'leg1': // Squat
       case 'pa1':
+      case 'h_leg2': // Jump squat
         return (
           <>
              <path d="M20,90 L80,90" stroke="#334155" strokeWidth="2" />
@@ -254,6 +275,9 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
         );
       case 'leg3': // Lunge
       case 'pa3':
+      case 'h_leg1': // Bulgarian
+      case 'h_leg3': // Walking lunge
+      case 'h_leg4': // Step up
         return (
           <>
              <path d="M10,90 L90,90" stroke="#334155" strokeWidth="2" />
@@ -286,6 +310,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       case 'iso3':
       case 'pa6':
       case 'pa7':
+      case 'h_iso2': // Sliders (Curl motion)
         return (
            <>
              <path d="M40,50 L40,80" stroke="#334155" strokeWidth="4" />
@@ -295,6 +320,8 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
         );
       case 'iso4': // Glute kickback
       case 'pa8':
+      case 'h_iso1': // Glute bridge (hip ext)
+      case 'h_iso4': // Glute kickback
         return (
           <>
              <path d="M40,50 L40,90" stroke="#334155" strokeWidth="4" />
@@ -307,6 +334,7 @@ const ExerciseVisual: React.FC<{ exerciseId: string }> = ({ exerciseId }) => {
       case 'cal2':
       case 'cal3':
       case 'cal4':
+      case 'h_iso3': // Calves home
         return (
            <>
              <path d="M30,90 L70,90" stroke="#334155" strokeWidth="2" />
@@ -401,27 +429,48 @@ const RestDayView: React.FC<{ quote?: string }> = ({ quote }) => (
 const DayAccordion: React.FC<{ 
   day: RoutineDay; 
   isOpen: boolean; 
+  isCompleted: boolean;
   onToggle: () => void;
+  onToggleComplete: () => void;
   id?: string;
-}> = ({ day, isOpen, onToggle, id }) => {
+}> = ({ day, isOpen, isCompleted, onToggle, onToggleComplete, id }) => {
+  // State for variant switching (Day 6)
+  const [activeVariantId, setActiveVariantId] = useState<string>(day.variants ? day.variants[0].id : '');
+
+  // Determine what to render based on variants or regular groups
+  const groupsToRender = day.variants 
+    ? day.variants.find(v => v.id === activeVariantId)?.groups 
+    : day.groups;
+
   return (
-    <div id={id} className="mb-4 bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-xl scroll-mt-28">
-      <button 
+    <div id={id} className={`mb-4 rounded-2xl overflow-hidden border shadow-xl scroll-mt-28 transition-colors duration-300 ${
+        isCompleted ? 'bg-slate-900 border-green-500/30' : 'bg-slate-900 border-slate-800'
+    }`}>
+      <div 
         onClick={onToggle}
-        className={`w-full flex items-center justify-between p-5 transition-all duration-300 ${
-          isOpen ? 'bg-slate-800' : 'bg-slate-900 hover:bg-slate-800/50'
+        className={`w-full flex items-center justify-between p-5 cursor-pointer transition-all duration-300 ${
+          isOpen ? 'bg-slate-800' : 'hover:bg-slate-800/50'
         }`}
       >
         <div className="flex items-center gap-4">
-          <div className={`w-14 h-14 rounded-xl flex items-center justify-center font-bold text-2xl brand-font shadow-inner transition-colors ${
-            day.type === 'REST' 
-              ? 'bg-slate-700 text-slate-400' 
-              : isOpen ? 'bg-red-600 text-slate-50' : 'bg-red-500/10 text-red-500'
-          }`}>
-            {day.id}
-          </div>
+          <button
+            onClick={(e) => {
+                e.stopPropagation();
+                onToggleComplete();
+            }}
+            className={`w-14 h-14 rounded-xl flex items-center justify-center shadow-inner transition-colors border ${
+                isCompleted 
+                ? 'bg-green-500 border-green-400 text-slate-900' 
+                : day.type === 'REST' 
+                    ? 'bg-slate-700 border-slate-600 text-slate-400' 
+                    : 'bg-red-500/10 border-slate-700 text-red-500 hover:bg-red-500/20'
+            }`}
+          >
+             {isCompleted ? <CheckCircle2 size={28} /> : (day.type === 'REST' ? <Clock size={24}/> : <span className="text-2xl font-bold brand-font">{day.id}</span>)}
+          </button>
+
           <div className="text-left">
-            <h2 className={`text-2xl sm:text-3xl font-bold uppercase brand-font tracking-wide ${isOpen ? 'text-white' : 'text-slate-200'}`}>
+            <h2 className={`text-2xl sm:text-3xl font-bold uppercase brand-font tracking-wide flex items-center gap-2 ${isOpen ? 'text-white' : 'text-slate-200'} ${isCompleted && !isOpen ? 'line-through decoration-green-500/50 opacity-60' : ''}`}>
               {day.title}
             </h2>
             <p className="text-sm text-slate-500 font-medium uppercase tracking-wider">{day.subtitle}</p>
@@ -434,7 +483,7 @@ const DayAccordion: React.FC<{
         >
           <ChevronDown size={28} />
         </motion.div>
-      </button>
+      </div>
 
       <AnimatePresence>
         {isOpen && (
@@ -445,10 +494,29 @@ const DayAccordion: React.FC<{
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <div className="p-6 border-t border-slate-700/50 bg-slate-800/20">
+                {/* Variant Switcher for Day 6 */}
+                {day.variants && (
+                    <div className="flex p-1 bg-slate-900 rounded-lg mb-8 max-w-md mx-auto border border-slate-700">
+                        {day.variants.map(variant => (
+                            <button
+                                key={variant.id}
+                                onClick={() => setActiveVariantId(variant.id)}
+                                className={`flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-md transition-all ${
+                                    activeVariantId === variant.id 
+                                    ? 'bg-red-600 text-white shadow-lg' 
+                                    : 'text-slate-400 hover:text-white'
+                                }`}
+                            >
+                                {variant.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
               {day.type === 'REST' ? (
                 <RestDayView quote={day.quote} />
               ) : (
-                day.groups?.map((group, idx) => (
+                groupsToRender?.map((group, idx) => (
                   <GroupSection key={idx} group={group} />
                 ))
               )}
@@ -464,9 +532,38 @@ const DayAccordion: React.FC<{
 
 export default function App() {
   const [expandedDayId, setExpandedDayId] = useState<number | null>(null);
+  const [completedDays, setCompletedDays] = useState<number[]>([]);
+
+  // Check for weekly reset on mount
+  useEffect(() => {
+    const currentWeekId = getWeekId();
+    const storedWeekId = localStorage.getItem('gym_week_id');
+    const storedCompleted = JSON.parse(localStorage.getItem('gym_completed_days') || '[]');
+
+    if (currentWeekId !== storedWeekId) {
+        // New week, reset
+        setCompletedDays([]);
+        localStorage.setItem('gym_week_id', currentWeekId);
+        localStorage.setItem('gym_completed_days', JSON.stringify([]));
+    } else {
+        // Same week, load
+        setCompletedDays(storedCompleted);
+    }
+  }, []);
 
   const toggleDay = (id: number) => {
     setExpandedDayId(expandedDayId === id ? null : id);
+  };
+
+  const toggleComplete = (id: number) => {
+      setCompletedDays(prev => {
+          const newState = prev.includes(id) 
+            ? prev.filter(d => d !== id) 
+            : [...prev, id];
+          
+          localStorage.setItem('gym_completed_days', JSON.stringify(newState));
+          return newState;
+      });
   };
 
   const scrollToDay = (dayId: number) => {
@@ -495,6 +592,19 @@ export default function App() {
               <p className="text-xs text-slate-500 font-bold tracking-[0.3em] uppercase ml-0.5">Rutina Semanal</p>
             </div>
           </div>
+          
+          {/* Progress Indicator */}
+          <div className="hidden sm:flex items-center gap-2 bg-slate-800 py-1 px-3 rounded-full border border-slate-700">
+             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Progreso</span>
+             <div className="flex gap-1">
+                {WEEKLY_ROUTINE.map(d => (
+                    <div 
+                        key={d.id} 
+                        className={`w-2 h-2 rounded-full ${completedDays.includes(d.id) ? 'bg-green-500' : 'bg-slate-700'}`}
+                    />
+                ))}
+             </div>
+          </div>
         </div>
       </header>
 
@@ -503,30 +613,40 @@ export default function App() {
         <div className="mb-8 text-center">
             <h2 className="text-3xl text-white font-bold mb-2 brand-font uppercase tracking-wide">Tu Plan de Entrenamiento</h2>
             <p className="text-slate-400 text-sm max-w-xl mx-auto">
-              Selecciona un día en el menú inferior para acceder rápidamente a tu rutina.
+              Marca los días completados haciendo click en el número. Se reiniciará el próximo lunes.
             </p>
         </div>
 
         {/* Navigation Menu */}
         <nav className="grid grid-cols-4 lg:grid-cols-7 gap-1.5 mb-8 max-w-5xl mx-auto">
-            {WEEKLY_ROUTINE.map((day) => (
-                <button
-                    key={day.id}
-                    onClick={() => scrollToDay(day.id)}
-                    className={`
-                        py-2 px-1 rounded-md border transition-all duration-300 flex flex-col items-center justify-center gap-0.5 group
-                        ${expandedDayId === day.id
-                            ? 'bg-red-500 border-red-500 text-slate-900 shadow-[0_0_10px_rgba(239,68,68,0.4)]'
-                            : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-red-500 hover:text-red-400 hover:bg-slate-800/80'
-                        }
-                    `}
-                >
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Día {day.id}</span>
-                    <span className="text-[9px] sm:text-[10px] font-medium truncate w-full text-center leading-none">
-                        {day.type === 'REST' ? 'Descanso' : day.title.replace(/DÍA \d+ – /, '')}
-                    </span>
-                </button>
-            ))}
+            {WEEKLY_ROUTINE.map((day) => {
+                const isDone = completedDays.includes(day.id);
+                return (
+                    <button
+                        key={day.id}
+                        onClick={() => scrollToDay(day.id)}
+                        className={`
+                            py-2 px-1 rounded-md border transition-all duration-300 flex flex-col items-center justify-center gap-0.5 group relative overflow-hidden
+                            ${expandedDayId === day.id
+                                ? 'bg-red-500 border-red-500 text-slate-900 shadow-[0_0_10px_rgba(239,68,68,0.4)]'
+                                : isDone 
+                                    ? 'bg-slate-900 border-green-500/50 text-green-500'
+                                    : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-red-500 hover:text-red-400 hover:bg-slate-800/80'
+                            }
+                        `}
+                    >
+                        {isDone && (
+                            <div className="absolute top-1 right-1">
+                                <div className="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_5px_#22c55e]"></div>
+                            </div>
+                        )}
+                        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Día {day.id}</span>
+                        <span className="text-[9px] sm:text-[10px] font-medium truncate w-full text-center leading-none">
+                            {day.type === 'REST' ? 'Descanso' : day.title.replace(/DÍA \d+ – /, '')}
+                        </span>
+                    </button>
+                )
+            })}
          </nav>
 
         <div className="space-y-4">
@@ -536,7 +656,9 @@ export default function App() {
               id={`day-${day.id}`}
               day={day} 
               isOpen={expandedDayId === day.id} 
+              isCompleted={completedDays.includes(day.id)}
               onToggle={() => toggleDay(day.id)} 
+              onToggleComplete={() => toggleComplete(day.id)}
             />
           ))}
         </div>
