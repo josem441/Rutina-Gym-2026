@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Dumbbell, Clock, Activity, Flame, CheckCircle2, Circle } from 'lucide-react';
+import { ChevronDown, Dumbbell, Clock, Activity, Flame, CheckCircle2 } from 'lucide-react';
 import { WEEKLY_ROUTINE } from './constants';
-import { Exercise, ExerciseGroup, RoutineDay, RoutineVariant } from './types';
+import { Exercise, ExerciseGroup, RoutineDay } from './types';
 
 // --- Helper for Weekly Reset Logic ---
 const getWeekId = () => {
